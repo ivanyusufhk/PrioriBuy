@@ -839,4 +839,94 @@
             const dataBlob = new Blob([dataStr], {type: 'application/json'});
             const url = URL.createObjectURL(dataBlob);
             const link = document.createElement('a');
-            link.
+            link.href = url;
+            link.download = `prioritybuy-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showToast('Data berhasil diekspor!');
+        }
+        
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedItems = JSON.parse(e.target.result);
+                    if (Array.isArray(importedItems)) {
+                        items = importedItems;
+                        saveItems();
+                        renderItems();
+                        updateStats();
+                        showToast('Data berhasil diimpor!');
+                    } else {
+                        showToast('Format file tidak valid!');
+                    }
+                } catch (error) {
+                    showToast('Gagal membaca file!');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function clearAllData() {
+            if (confirm('Yakin ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!')) {
+                items = [];
+                saveItems();
+                renderItems();
+                updateStats();
+                renderPriorityItems();
+                showToast('Semua data berhasil dihapus');
+            }
+        }
+        
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Service Worker Registration
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').then(function() {
+                    console.log('Service Worker Registered');
+                }).catch(function(err) {
+                    console.log('Service Worker Registration Failed', err);
+                });
+            }
+        }
+        
+        // Create manifest dynamically
+        const manifest = {
+            name: "PrioriBuy - Smart Shopping List",
+            short_name: "PrioriBuy",
+            description: "Aplikasi manajemen belanja pintar untuk mengurangi impulsive buying",
+            start_url: "/",
+            display: "standalone",
+            background_color: "#3B82F6",
+            theme_color: "#3B82F6",
+            icons: [
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%233B82F6' width='100' height='100'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='white'%3E🛒%3C/text%3E%3C/svg%3E",
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                },
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%233B82F6' width='100' height='100'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='white'%3E🛒%3C/text%3E%3C/svg%3E",
+                    sizes: "512x512",
+                    type: "image/svg+xml"
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+    </script>
+</body>
+</html>
